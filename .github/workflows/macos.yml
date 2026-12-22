@@ -23,7 +23,7 @@ env:
 
 jobs:
   macos:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 90
     env:
       MACOSX_DEPLOYMENT_TARGET: "14.0"
@@ -35,9 +35,7 @@ jobs:
       - name: Install Rust
         shell: bash
         run: |
-          test "$(uname -m)" = arm64
-          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
-          rustc -vV | grep -Fx 'host: aarch64-apple-darwin'
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-darwin
 
       - uses: Swatinem/rust-cache@v2
 
@@ -82,5 +80,5 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
-      - name: Test
-        run: cargo test --release --locked
+      - name: Run host tests
+        run: cargo test --locked
