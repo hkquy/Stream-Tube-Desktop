@@ -41,20 +41,18 @@ if [[ $safari_prototype == 1 ]]; then
     fi
 fi
 
-target=aarch64-apple-darwin
-export MACOSX_DEPLOYMENT_TARGET=14.0
-cargo build --release --locked --target "$target" >&2
+cargo build --release --locked >&2
 metadata=$(cargo metadata --format-version 1 --no-deps --locked)
 version=$(printf '%s' "$metadata" | plutil -extract packages.0.version raw -o - -)
 target_dir=$(printf '%s' "$metadata" | plutil -extract target_directory raw -o - -)
-binary="$target_dir/$target/release/streamtube"
+binary="$target_dir/release/streamtube"
 minimum_system=$(xcrun vtool -show-build "$binary" | awk '$1 == "minos" { print $2 }')
 [[ -n $minimum_system ]]
 
 output_root="${1:-$PWD/dist/macos.noindex}"
 mkdir -p "$output_root"
 output_root=$(cd "$output_root" && pwd -P)
-output=$(mktemp -d "$output_root/StreamTube-$version-arm64.XXXXXXXX")
+output=$(mktemp -d "$output_root/StreamTube-$version-$(uname -m).XXXXXXXX")
 app="$output/$app_name.app"
 iconset="$output/StreamTube.iconset"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$iconset"
